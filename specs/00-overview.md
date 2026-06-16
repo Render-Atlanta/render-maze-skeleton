@@ -1,18 +1,20 @@
 # RenderMaze — Product Spec (Overview)
 
-> The umbrella spec. Read this first, then work the four behavior specs in order.
-> Each behavior spec names the method(s) you implement and the acceptance test(s)
-> it turns green.
+> The umbrella spec. The game is **already alive** — you implement one feature
+> (and an optional stretch). Read this, then `01-player-movement.md`.
 
 ## What the game is
 
 RenderMaze is a held-to-move, Pac-Man-style maze runner on the RenderATL brand.
-The player (RenderMan) runs a fixed maze collecting items, avoiding blockers, and
-grabbing a power-up that briefly flips the blockers from hunters to prey. Clear
-every collectible to win; run out of lives to lose.
+The player (RenderMan) runs a fixed maze collecting wings, chased by blockers,
+with a power-up that briefly flips the blockers from hunters to prey. Clear every
+collectible to win; run out of lives to lose.
 
-It ships with **two interchangeable themes** (chosen on the title screen) that
-reskin the same mechanics:
+**On a fresh clone the whole game runs except one thing: the player can't move.**
+Press START and the blockers roam and hunt — but RenderMan is a sitting duck until
+you wire his controls. That's your job.
+
+It ships with **two interchangeable themes** (chosen on the title screen):
 
 | | **Atlanta Wing Run** | **Workshop Specs** |
 |---|---|---|
@@ -21,9 +23,9 @@ reskin the same mechanics:
 | Power label | "Turnt Up" | "Approved" |
 | Blockers | Hookah Smoke, Pollen Cloud, Parking Boot, Peachtree Detour, Construction Cone | Scope Creep, Ambiguous Reqs, Stale Context, Flaky Tests, Unapproved Change |
 
-The board, themes, sprites, HUD, legend, overlays, juice (particles, camera
-flash/shake, score tween), persistent best score, keyboard + touch input, and
-reduced-motion support are **already implemented**. You implement the rules.
+The board, themes, sprites, HUD, legend, overlays, juice, best score, input
+wiring, **wall blocking, dot pickup, the win, blocker AI, and lose-on-contact**
+are all implemented. You implement player movement.
 
 ## The maze
 
@@ -35,32 +37,26 @@ A 19×19 grid (`MAZE` in `src/main.js`). Characters:
 Tiles are `TILE = 32` px. Grid coordinates are `(row, col)`; a direction is
 `{row, col}` with values in `{-1, 0, 1}` (see `DIRS`).
 
-## Global acceptance criteria
+## Your work
 
-The game is **done** when all 14 tests in `tests/` pass — the 5 shell tests
-(already green) plus the 9 gameplay tests you un-skip. Concretely:
+| Spec | Gap | Methods | Tests it turns green |
+|---|---|---|---|
+| [`01-player-movement.md`](./01-player-movement.md) | **Main** | `press`, `movePlayer` | held-to-move, instant reverse |
+| [`02-power-mode.md`](./02-power-mode.md) | **Stretch** | `collect` (`o`), `checkCollisions` (powered) | power +50, eat-combo |
 
-1. **Walls block** — you can never step onto a `#` tile. → `specs/01`
-2. **Held-to-move** — the player advances only while a direction is held,
-   finishes its current tile on release, and stops with no drift. Instant
-   reverse flips in place. → `specs/01`
-3. **Collect** — stepping onto `.` scores +10 and removes it; onto `o` scores
-   +50 and starts power mode. → `specs/02`, `specs/03`
-4. **Win** — collecting the last item ends the round as a win. → `specs/02`
-5. **Power mode** — for `POWER_MS`, blockers become edible; eating them scores a
-   doubling combo (100→200→400→800). → `specs/03`
-6. **Blockers move** — each blocker navigates the maze per its strategy, and
-   flees while the player is powered. → `specs/04`
-7. **Loss** — touching a blocker while *not* powered costs a life; at zero lives
-   the round ends as a loss. → `specs/04`
+On a fresh clone `npm test` is **10 passed, 4 skipped**. Implement a spec, flip
+its `test.fixme(`→`test(`, and drive the skipped count down. Movement alone takes
+you to 12 passed; the stretch finishes all 14.
+
+Already-implemented behavior is documented under [`reference/`](./reference) as
+worked examples.
 
 ## How to work
 
-For each behavior spec: read it → ask your agent for a plan for that spec only →
-implement the stubbed method(s) in `src/main.js` → flip the matching
-`test.fixme(`→`test(` in `tests/gameplay.spec.js` → `npm test` → play it.
+Read the spec → ask your agent (in plan mode) for a plan for that spec only →
+**review the plan** → implement the stubbed method(s) in `src/main.js` → flip the
+matching test → `npm test` → play it (`npm run dev`).
 
 Constants you'll use: `TILE`, `POWER_MS`, `ENEMY_RESPAWN_MS`, `DIFF`, `DIRS`.
-Helpers already provided: `this.cx/cy` (tile→pixel center), `this.ex/ey`
-(interpolated entity pixel position), `this.popCollect`, `this.floatText`,
-`this.respawn`, `this.endGame`.
+Helpers provided: `this.cx/cy`, `this.ex/ey`, `this.popCollect`, `this.floatText`,
+`this.respawn`, `this.endGame`, and **`this.canMove`**.

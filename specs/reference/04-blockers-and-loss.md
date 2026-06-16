@@ -1,4 +1,9 @@
-# Spec 04 — Blockers (Enemy AI) & Loss Condition
+# Reference — Blockers (Enemy AI) & Loss Condition — already implemented
+
+> Worked example: the blocker AI and lose-on-contact already work in the skeleton
+> (it's what makes RenderMan a sitting duck until you wire movement). Read it to
+> see a complete spec→code; you don't implement it.
+
 
 **Methods:** `chooseDir(e)` and the non-powered branch of `checkCollisions(time)`
 **Tests:** "blockers choose a valid open direction to move", "colliding with a

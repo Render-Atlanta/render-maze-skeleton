@@ -1,10 +1,14 @@
-# Spec 02 — Collectibles & Win Condition
+# Reference — Collectibles & Win Condition — already implemented
+
+> Worked example: this behavior already works in the skeleton. Read it to see a
+> complete spec→code; you don't implement it.
 
 **Methods:** `collect(row, col)` (regular branch) + the win trigger in `update()`
 **Tests:** "collecting a regular wing…", "clearing all collectibles wins the game"
 
 > This spec covers the **regular** collectible and the **win** condition. The
-> power-up (`o`) branch of `collect` is its own spec — see `03-power-mode-wet-wing.md`.
+> power-up (`o`) branch of `collect` is the stretch gap — see
+> [`../02-power-mode.md`](../02-power-mode.md).
 
 ---
 

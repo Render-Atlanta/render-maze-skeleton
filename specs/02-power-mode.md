@@ -1,6 +1,6 @@
-# Spec 03 — The Lemon-Pepper-Wet-Wing / "Turnt Up" Power Mode
+# Spec 02 — The Lemon-Pepper-Wet-Wing / "Turnt Up" Power Mode
 
-> **This is the headline behavior of the workshop.** The power-up is the wet wing
+> **Stretch goal (Gap 2).** Finished Part A early? The power-up is the wet wing
 > (Atlanta theme) / the Approved Spec (Workshop theme). Grabbing it flips the
 > blockers from hunters to prey for a few seconds and lets you eat them for a
 > escalating combo. Implement it carefully — it touches two methods.
@@ -86,10 +86,10 @@ future and a blocker on the player's tile, `checkCollisions(now)` adds **100**
 
 ## How power mode changes the blockers
 
-You don't write this — but know that `chooseDir` (spec 04) checks `powered` and
-makes blockers **flee** (maximize distance) instead of chase, and `syncSprites`
-renders them scared-teal with an end-of-power blink. The three pieces — activate
-(here), flee (spec 04), eat (here) — together make the wet wing feel like a real
-power-up.
+You don't write this — `chooseDir` (already implemented; see
+`reference/04-blockers-and-loss.md`) checks `powered` and makes blockers **flee**
+(maximize distance) instead of chase, and `syncSprites` renders them scared-teal
+with an end-of-power blink. The three pieces — activate (here), flee (provided),
+eat (here) — together make the wet wing feel like a real power-up.
 
 Un-skip both tests in this spec once they pass.
