@@ -43,7 +43,7 @@ test.describe.configure({ mode: "serial" });
 
 // ---- specs/01-player-movement-and-walls.md ----
 
-test.fixme("walls block movement", async ({ page }) => {
+test("walls block movement", async ({ page }) => {
   await boot(page);
   await enterPlaying(page);
   const blocked = await page.evaluate(() => {
@@ -104,7 +104,7 @@ test.fixme("instant reverse flips direction in place", async ({ page }) => {
 
 // ---- specs/02-collectibles.md ----
 
-test.fixme("collecting a regular wing awards +10 and decrements the count", async ({ page }) => {
+test("collecting a regular wing awards +10 and decrements the count", async ({ page }) => {
   await boot(page);
   await enterPlaying(page);
   const r = await page.evaluate(() => {
@@ -120,7 +120,7 @@ test.fixme("collecting a regular wing awards +10 and decrements the count", asyn
   expect(r.tile).toBe(" ");
 });
 
-test.fixme("clearing all collectibles wins the game", async ({ page }) => {
+test("clearing all collectibles wins the game", async ({ page }) => {
   await boot(page);
   await enterPlaying(page);
   const r = await page.evaluate(() => {
@@ -169,7 +169,7 @@ test.fixme("eating a blocker during power mode awards a combo and respawns it", 
 
 // ---- specs/04-blockers-and-loss.md ----
 
-test.fixme("colliding with a blocker without power loses a life; zero lives loses the game", async ({ page }) => {
+test("colliding with a blocker without power loses a life; zero lives loses the game", async ({ page }) => {
   await boot(page);
   await enterPlaying(page);
   const r = await page.evaluate(() => {
@@ -188,7 +188,7 @@ test.fixme("colliding with a blocker without power loses a life; zero lives lose
   expect(r.phase).toBe("lost");
 });
 
-test.fixme("blockers choose a valid open direction to move", async ({ page }) => {
+test("blockers choose a valid open direction to move", async ({ page }) => {
   await boot(page);
   await enterPlaying(page);
   const r = await page.evaluate(() => {

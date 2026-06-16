@@ -254,7 +254,7 @@ class MazeScene extends Phaser.Scene {
   press(name){
     if(this.phase!=="playing") return;
     const d = DIRS[name]; const pl = this.player;
-    // ===== SPEC: specs/01-player-movement-and-walls.md =====
+    // ===== SPEC: specs/01-player-movement.md (GAP 1 — main) =====
     // TODO(attendee): support INSTANT REVERSE — if `d` is the exact opposite of
     // the player's current dir, flip in place: step into the tile being left
     // (pl.row/col += pl.dir), set pl.dir = d, and invert progress (pl.p = 1 - pl.p).
@@ -282,9 +282,7 @@ class MazeScene extends Phaser.Scene {
       this.enemies.forEach((e)=>{ if(e.eatenUntil>time) return; this.moveEnemy(e, eSpeed, dt); });
       this.enemies.forEach((e)=>{ if(e.eatenUntil>0 && e.eatenUntil<=time){ e.row=e.spawnRow; e.col=e.spawnCol; e.p=0; e.dir={row:0,col:1}; e.eatenUntil=0; } });
       this.checkCollisions(time);
-      // ===== SPEC: specs/02-collectibles.md — WIN CONDITION =====
-      // TODO(attendee): the game is WON when every collectible is gone.
-      //   if(this.left<=0) this.endGame(true);
+      if(this.left<=0) this.endGame(true);
     }
 
     this.syncSprites(time);
@@ -293,7 +291,7 @@ class MazeScene extends Phaser.Scene {
   }
 
   movePlayer(dt){
-    // ===== SPEC: specs/01-player-movement-and-walls.md =====
+    // ===== SPEC: specs/01-player-movement.md (GAP 1 — main) =====
     // HELD-TO-MOVE: advance the player along `pl.dir` at ~6.7 tiles/sec (scale
     // by `dt`), accumulating progress in `pl.p`. Each time pl.p crosses 1.0:
     //   - subtract 1 from pl.p, step to the next tile (pl.row/col += pl.dir)
@@ -319,46 +317,37 @@ class MazeScene extends Phaser.Scene {
   }
 
   chooseDir(e){
-    // ===== SPEC: specs/04-blockers-and-loss.md =====
-    // Pick the enemy's next direction from the OPEN neighbors of (e.row,e.col)
-    // — use this.canMove. Avoid an immediate U-turn unless it is the only option.
-    // Behavior by e.strategy:
-    //   "chase"  → minimize Manhattan distance to the player
-    //   "patrol" → keep going straight when possible, else any open dir
-    //   "wander" → seeded pseudo-random (advance e.seed deterministically)
-    // When POWERED (this.powerUntil > this.time.now) every blocker FLEES
-    // (maximize distance to the player). Return a DIRS entry, or null if boxed in.
-    // TODO(attendee): implement blocker AI. Returning null keeps blockers idle.
-    void e; // stub: blockers hold their spawn position
-    return null;
+    const opts = [DIRS.up,DIRS.down,DIRS.left,DIRS.right].filter((d)=> this.canMove(e.row,e.col,d));
+    if(!opts.length) return null;
+    const nonRev = opts.filter((o)=> !(e.dir && o.row===-e.dir.row && o.col===-e.dir.col));
+    const cand = nonRev.length? nonRev : opts;
+    const powered = this.powerUntil > this.time.now;
+    const dist = (d)=> Math.abs(e.row+d.row-this.player.row) + Math.abs(e.col+d.col-this.player.col);
+    if(powered) return cand.slice().sort((a,b)=> dist(b)-dist(a))[0];
+    if(e.strategy==="patrol"){ const st = cand.find((o)=> e.dir && o.row===e.dir.row && o.col===e.dir.col); return st || cand[0]; }
+    if(e.strategy==="wander"){ e.seed = (e.seed*1103515245 + 12345) & 0x7fffffff; return cand[e.seed % cand.length]; }
+    return cand.slice().sort((a,b)=> dist(a)-dist(b))[0];
   }
 
-  canMove(row,col,d){
-    // ===== SPEC: specs/01-player-movement-and-walls.md =====
-    // Return TRUE when the tile one step in direction `d` from (row,col) is a
-    // walkable PATH, FALSE when it is a wall '#' or out of bounds. Walls are '#';
-    // every other tile (' ', '.', 'o') is walkable. The maze border is solid wall.
-    // Read the grid as: this.tiles[row + d.row][col + d.col].
-    // TODO(attendee): implement the wall-aware movement test.
-    void row; void col; void d; // stub: nothing can move until this is real
-    return false;
-  }
+  canMove(row,col,d){ const t = this.tiles[row+d.row] && this.tiles[row+d.row][col+d.col]; return t!==undefined && t!=="#"; }
 
   collect(row,col){
     const tile = this.tiles[row][col];
     const entry = this.collectibles.get(row+","+col);
     const prof = THEMES[this.theme];
-    // ===== SPEC: specs/02-collectibles.md (regular) + specs/03-power-mode-wet-wing.md (power) =====
-    // REGULAR tile '.' (crispy wing / spec card):
-    //   this.score += 10; this.left -= 1; this.tiles[row][col] = " ";
-    //   then pop + destroy the sprite (use this.popCollect(...) and entry.sprite.destroy()).
-    // POWER tile 'o' (lemon-pepper wet wing / approved spec):
-    //   this.score += 50; this.tiles[row][col] = " "; bigger pop; destroy sprite + halo;
-    //   START POWER MODE:  this.powerUntil = this.time.now + POWER_MS; this.eatChain = 0;
-    //   this.floatText(...); and (if !reduced) a camera flash.
-    // `entry` (the sprite record) and `prof` (the active theme) are wired up for you.
-    // TODO(attendee): implement regular + power pickup.
-    void tile; void entry; void prof; // stub: nothing is collected yet
+    if(tile === "."){
+      this.score += 10; this.left -= 1; this.tiles[row][col] = " ";
+      if(entry){ this.popCollect(this.cx(col), this.cy(row), entry.tex, entry.w, entry.h, prof.dot); entry.sprite.destroy(); this.collectibles.delete(row+","+col); }
+    } else if(tile === "o"){
+      // ===== SPEC: specs/02-power-mode.md (GAP 2 — stretch goal) =====
+      // TODO(attendee): POWER pellet ('o' = lemon-pepper-wet-wing / approved spec):
+      //   this.score += 50; this.tiles[row][col] = " ";   // do NOT touch this.left
+      //   big pop + destroy sprite AND halo (entry.halo && entry.halo.destroy());
+      //   START POWER MODE: this.powerUntil = this.time.now + POWER_MS; this.eatChain = 0;
+      //   this.floatText(this.cx(col), this.cy(row), "+50", "#df9718");
+      //   if(!reduced) this.cameras.main.flash(150, 223, 151, 24);
+      void entry; void prof; // stub: power pellet not wired yet (Gap 2)
+    }
   }
 
   // ---------- the "eat" pop ----------
@@ -389,23 +378,17 @@ class MazeScene extends Phaser.Scene {
       if(e.eatenUntil>time) continue;
       const dx = this.ex(e)-px, dy = this.ey(e)-py;
       if(dx*dx+dy*dy > hit2) continue;
-      // ===== SPEC: specs/03-power-mode-wet-wing.md (powered) + specs/04-blockers-and-loss.md (loss) =====
       if(powered){
-        // TODO(attendee): EAT the blocker.
-        //   this.eatChain = Math.min(this.eatChain+1, 4);
-        //   const val = 100 * Math.pow(2, this.eatChain-1);   // 100→200→400→800
-        //   this.score += val;
-        //   send it home: e.eatenUntil = time + ENEMY_RESPAWN_MS; reset e.row/col
-        //   to spawn, e.p=0, e.dir={row:0,col:1};
-        //   this.floatText(...); and (if !reduced) camera shake + a pop.
+        // ===== SPEC: specs/02-power-mode.md (GAP 2 — stretch goal) =====
+        // TODO(attendee): EAT the blocker — combo 100→200→400→800, send it home to
+        // respawn, add the juice. See specs/02-power-mode.md Part B. (px, py, e in scope.)
       } else {
-        // TODO(attendee): LOSE A LIFE.
-        //   this.lives -= 1; (if !reduced) camera flash + shake;
-        //   if(this.lives<=0){ this.endGame(false); return; }
-        //   else { this.respawn(); return; }
+        this.lives -= 1;
+        if(!reduced){ this.cameras.main.flash(220, 113, 27, 67); this.cameras.main.shake(260, 0.012); }
+        if(this.lives<=0){ this.endGame(false); return; }
+        this.respawn(); return;
       }
     }
-    // stub: collisions are DETECTED (geometry above) but have no consequence yet.
   }
 
   respawn(){
