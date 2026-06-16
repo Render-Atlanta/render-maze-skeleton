@@ -2,7 +2,7 @@
 
 > This behavior ships working in the skeleton (the blockers rely on it to roam).
 > It's here as a worked example of a complete spec→code. You **use** `canMove`
-> in `specs/01-player-movement.md`; you don't reimplement it.
+> when you write the player-movement spec; you don't reimplement it.
 
 Return whether the tile one step in direction `d` from `(row, col)` is walkable.
 

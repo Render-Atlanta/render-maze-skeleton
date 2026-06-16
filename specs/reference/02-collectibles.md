@@ -7,8 +7,7 @@
 **Tests:** "collecting a regular wing…", "clearing all collectibles wins the game"
 
 > This spec covers the **regular** collectible and the **win** condition. The
-> power-up (`o`) branch of `collect` is the stretch gap — see
-> [`../02-power-mode.md`](../02-power-mode.md).
+> power-up (`o`) branch of `collect` is the stretch gap — you write that spec.
 
 ---
 

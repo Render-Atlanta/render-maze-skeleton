@@ -104,8 +104,8 @@ acceptance test in tests/gameplay.spec.js it should make pass, and I'll un-skip 
 - Title screen: switch theme (**Workshop Specs** ↔ **Atlanta Wing Run**) and
   difficulty (**Chill / Normal / Spicy**).
 
-> Note: on a fresh clone the player doesn't respond yet — wiring that is
-> `specs/01-player-movement.md`, your Part A task.
+> Note: on a fresh clone the player doesn't respond yet — *writing the spec* for
+> that movement (from its failing tests) and implementing it is your Part A task.
 
 ## Why it's built this way
 

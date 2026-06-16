@@ -9,5 +9,6 @@ looks like, and diff your own work against them.
 - [`04-blockers-and-loss.md`](./04-blockers-and-loss.md) — blocker AI + lose-on-contact.
 
 Your two assignments live one level up:
-- [`../01-player-movement.md`](../01-player-movement.md) — **Gap 1 (main).**
-- [`../02-power-mode.md`](../02-power-mode.md) — **Gap 2 (stretch).**
+- **Gap 1 (main)** — player movement. *No spec provided — you write it* from the
+  two skipped movement tests in `tests/gameplay.spec.js`.
+- **Gap 2 (stretch)** — power mode. *You write it* from its two skipped tests.

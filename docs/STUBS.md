@@ -3,14 +3,14 @@
 The game is fully implemented **except player movement** (and an optional power
 mode). Search `src/main.js` for `TODO(attendee)` — they cluster in two gaps.
 
-## Gap 1 — Player movement (main · `specs/01-player-movement.md`)
+## Gap 1 — Player movement (main · **you write the spec**)
 
 | Method (in `src/main.js`) | What's stubbed | Acceptance test |
 |---|---|---|
 | `press(name)` | Records `heldDir` only — add instant-reverse + start-from-idle | "instant reverse flips direction in place" |
 | `movePlayer(dt)` | No-op — implement held-to-move with stop-on-release | "held-to-move: advances while held…" |
 
-## Gap 2 — Power mode / eat-the-adversaries (stretch · `specs/02-power-mode.md`)
+## Gap 2 — Power mode / eat-the-adversaries (stretch · **you write the spec**)
 
 | Method (in `src/main.js`) | What's stubbed | Acceptance test |
 |---|---|---|

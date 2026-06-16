@@ -61,22 +61,27 @@ context is what keeps the agent from "fixing" things that aren't broken.
 
 ## A2 · Spec → Plan → Build → Green (8 min)
 
-Open [`specs/01-player-movement.md`](./specs/01-player-movement.md)
-and read it. Then enter **plan mode** (Claude Code/Cursor: **Shift+Tab** · Aider:
-`/architect` · others: ask for a plan first) and prompt:
+**There's no spec for movement in the repo — you write it.** Two movement tests
+are skipped in [`tests/gameplay.spec.js`](./tests/gameplay.spec.js) ("held-to-move…",
+"instant reverse…") — those are your acceptance criteria. Play the game (the
+player won't move), skim those two tests, then enter **plan mode** (Claude
+Code/Cursor: **Shift+Tab** · Aider: `/architect` · others: ask first) and prompt:
 
 ```text
-Read specs/01-player-movement.md and the stubbed methods it names in src/main.js
-(press, movePlayer). canMove is already provided — use it, don't rewrite it.
-Produce a short plan for JUST this spec. Don't write code yet. List the acceptance
-tests in tests/gameplay.spec.js it makes pass.
+The player in this Phaser game doesn't move. Read the two skipped movement tests
+in tests/gameplay.spec.js ("held-to-move", "instant reverse") and the stubbed
+press()/movePlayer() in src/main.js (canMove is already provided — use it).
+Draft specs/01-player-movement.md: goal, non-goals, requirements, edge cases,
+acceptance criteria — enough that implementing it makes those two tests pass.
+Don't write code yet.
 ```
 
-**Review the plan — don't rubber-stamp it.** Only `press` + `movePlayer`? Right
-tests? Does "held-to-move" match the spec? Did it avoid rewriting the provided
-`canMove`? Push back, then approve.
+**Review the generated spec — don't rubber-stamp it.** Does it cover held-to-move,
+stop-on-release, *and* instant reverse? Right acceptance criteria? Edit until it's
+right — **that review is the heart of SDD.** Then ask for an implementation plan,
+review that too, and let it build.
 
-Let it implement. Turn the tests on — in
+Turn the tests on — in
 [`tests/gameplay.spec.js`](./tests/gameplay.spec.js) change `test.fixme(` to `test(`
 for the two movement tests — and run `npm test`. Drive to **12 passed**, then play
 it (`npm run dev`) and outrun the blockers. Red? Hand the failing assertion back to
@@ -140,8 +145,9 @@ You ran the loop twice — on RenderMaze and on your own feature. In a real repo
 last step is **ship** (`/ship-it`: review → PR → green CI → merge, behind two gates).
 
 **You leave with:** the cloned skeleton, your filled `my-feature-spec.md` + plan,
-and the loop itself. **Stretch:** back in RenderMaze, do `specs/02-power-mode.md`
-(the lemon-pepper-wet-wing — eat the blockers); all 14 green = the game is complete.
+and the loop itself. **Stretch:** run the same loop for power mode — generate the
+spec from its two skipped tests (power +50, eat-combo), then implement; all 14
+green = the game is complete.
 
 ## If you get stuck
 

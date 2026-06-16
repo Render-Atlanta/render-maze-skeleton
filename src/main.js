@@ -2,21 +2,19 @@
    RenderMaze — Lemon Pepper Run  ·  WORKSHOP SKELETON
    Held-to-move maze runner with sprite collectibles + juice.
 
-   This is the DELIBERATELY-INCOMPLETE workshop skeleton. The full
-   visual shell, themes, board rendering, sprite sync, and DOM UI are
-   provided and working — the game boots, renders the maze, switches
-   themes, and shows the HUD/legend. The GAMEPLAY is stubbed out:
+   DELIBERATELY-INCOMPLETE workshop skeleton. The whole game is alive —
+   the maze renders, wings collect, the win fires, and the blockers roam
+   and hunt — EXCEPT one thing: the player doesn't move. Two gaps remain,
+   stubbed below with TODO(attendee). There is NO spec handed to you for
+   them — WRITING the spec (from the failing tests) is the exercise:
 
-     · canMove          (specs/01-player-movement-and-walls.md)
-     · press / movePlayer (specs/01-player-movement-and-walls.md)
-     · collect          (specs/02-collectibles.md, specs/03-power-mode-wet-wing.md)
-     · chooseDir        (specs/04-blockers-and-loss.md)
-     · checkCollisions  (specs/03-power-mode-wet-wing.md, specs/04-blockers-and-loss.md)
-     · win trigger      (specs/02-collectibles.md)
+     GAP 1 (main):    press / movePlayer  — player movement
+     GAP 2 (stretch): collect 'o' branch + checkCollisions powered branch — power mode
 
-   Implement them one spec at a time, then flip the matching test in
-   tests/gameplay.spec.js from `test.fixme(` to `test(`. See docs/STUBS.md.
-   The finished reference is renderatl-demos/workshops/render-maze-phaser.
+   Each gap's behavior is pinned by skipped acceptance tests in
+   tests/gameplay.spec.js. Read those + play the game → write the spec →
+   review → plan → implement → flip `test.fixme(`→`test(`. See docs/STUBS.md.
+   The finished code reference is renderatl-demos/workshops/render-maze-phaser.
    ============================================================ */
 import * as Phaser from "phaser";
 
@@ -254,7 +252,7 @@ class MazeScene extends Phaser.Scene {
   press(name){
     if(this.phase!=="playing") return;
     const d = DIRS[name]; const pl = this.player;
-    // ===== SPEC: specs/01-player-movement.md (GAP 1 — main) =====
+    // ===== GAP 1 (main) — player movement · write the spec from the two movement tests =====
     // TODO(attendee): support INSTANT REVERSE — if `d` is the exact opposite of
     // the player's current dir, flip in place: step into the tile being left
     // (pl.row/col += pl.dir), set pl.dir = d, and invert progress (pl.p = 1 - pl.p).
@@ -291,7 +289,7 @@ class MazeScene extends Phaser.Scene {
   }
 
   movePlayer(dt){
-    // ===== SPEC: specs/01-player-movement.md (GAP 1 — main) =====
+    // ===== GAP 1 (main) — player movement · write the spec from the two movement tests =====
     // HELD-TO-MOVE: advance the player along `pl.dir` at ~6.7 tiles/sec (scale
     // by `dt`), accumulating progress in `pl.p`. Each time pl.p crosses 1.0:
     //   - subtract 1 from pl.p, step to the next tile (pl.row/col += pl.dir)
@@ -339,7 +337,7 @@ class MazeScene extends Phaser.Scene {
       this.score += 10; this.left -= 1; this.tiles[row][col] = " ";
       if(entry){ this.popCollect(this.cx(col), this.cy(row), entry.tex, entry.w, entry.h, prof.dot); entry.sprite.destroy(); this.collectibles.delete(row+","+col); }
     } else if(tile === "o"){
-      // ===== SPEC: specs/02-power-mode.md (GAP 2 — stretch goal) =====
+      // ===== GAP 2 (stretch) — power mode · write the spec from the two power tests =====
       // TODO(attendee): POWER pellet ('o' = lemon-pepper-wet-wing / approved spec):
       //   this.score += 50; this.tiles[row][col] = " ";   // do NOT touch this.left
       //   big pop + destroy sprite AND halo (entry.halo && entry.halo.destroy());
@@ -379,9 +377,9 @@ class MazeScene extends Phaser.Scene {
       const dx = this.ex(e)-px, dy = this.ey(e)-py;
       if(dx*dx+dy*dy > hit2) continue;
       if(powered){
-        // ===== SPEC: specs/02-power-mode.md (GAP 2 — stretch goal) =====
+        // ===== GAP 2 (stretch) — power mode · write the spec from the two power tests =====
         // TODO(attendee): EAT the blocker — combo 100→200→400→800, send it home to
-        // respawn, add the juice. See specs/02-power-mode.md Part B. (px, py, e in scope.)
+        // respawn, add the juice. See the two power tests for exact behavior. (px, py, e in scope.)
       } else {
         this.lives -= 1;
         if(!reduced){ this.cameras.main.flash(220, 113, 27, 67); this.cameras.main.shake(260, 0.012); }

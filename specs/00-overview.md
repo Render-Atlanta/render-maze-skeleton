@@ -1,7 +1,8 @@
 # RenderMaze — Product Spec (Overview)
 
 > The umbrella spec. The game is **already alive** — you implement one feature
-> (and an optional stretch). Read this, then `01-player-movement.md`.
+> (and an optional stretch). The specs for those gaps aren't here — **you write
+> them.** Read this, then start with player movement.
 
 ## What the game is
 
@@ -37,25 +38,32 @@ A 19×19 grid (`MAZE` in `src/main.js`). Characters:
 Tiles are `TILE = 32` px. Grid coordinates are `(row, col)`; a direction is
 `{row, col}` with values in `{-1, 0, 1}` (see `DIRS`).
 
-## Your work
+## Your work — you write the specs
 
-| Spec | Gap | Methods | Tests it turns green |
-|---|---|---|---|
-| [`01-player-movement.md`](./01-player-movement.md) | **Main** | `press`, `movePlayer` | held-to-move, instant reverse |
-| [`02-power-mode.md`](./02-power-mode.md) | **Stretch** | `collect` (`o`), `checkCollisions` (powered) | power +50, eat-combo |
+Two gaps are stubbed in `src/main.js`, and **there's no spec handed to you for
+them — writing the spec is the exercise.** Each gap already has failing acceptance
+tests in `tests/gameplay.spec.js`; those are your hidden acceptance criteria.
 
-On a fresh clone `npm test` is **10 passed, 4 skipped**. Implement a spec, flip
-its `test.fixme(`→`test(`, and drive the skipped count down. Movement alone takes
+| Gap | Methods | Failing tests (your acceptance criteria) |
+|---|---|---|
+| **Player movement** (main) | `press`, `movePlayer` | held-to-move, instant reverse |
+| **Power mode** (stretch) | `collect` (`o`), `checkCollisions` (powered) | power +50, eat-combo |
+
+On a fresh clone `npm test` is **10 passed, 4 skipped**. For each gap: read its
+failing tests + play the game → have your agent draft a spec → **review it** →
+plan → implement → flip its `test.fixme(`→`test(` → green. Movement alone takes
 you to 12 passed; the stretch finishes all 14.
 
 Already-implemented behavior is documented under [`reference/`](./reference) as
-worked examples.
+worked examples of *finished* specs — read them to see the shape you're aiming for.
 
-## How to work
+## How to work — the full loop, per gap
 
-Read the spec → ask your agent (in plan mode) for a plan for that spec only →
-**review the plan** → implement the stubbed method(s) in `src/main.js` → flip the
-matching test → `npm test` → play it (`npm run dev`).
+Read the failing tests + play the game → ask your agent (in plan mode) to **draft
+the spec** (goal, non-goals, requirements, edge cases, acceptance criteria) →
+**review the spec** → ask for a plan → **review the plan** → implement the stubbed
+method(s) in `src/main.js` → flip the matching test → `npm test` → play it
+(`npm run dev`).
 
 Constants you'll use: `TILE`, `POWER_MS`, `ENEMY_RESPAWN_MS`, `DIFF`, `DIRS`.
 Helpers provided: `this.cx/cy`, `this.ex/ey`, `this.popCollect`, `this.floatText`,

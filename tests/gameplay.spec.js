@@ -6,9 +6,10 @@ import { test, expect } from "@playwright/test";
 // The game already works EXCEPT player movement. Tests below are split:
 //   ✅ ALREADY GREEN — walls, dot pickup, win, blocker AI, lose-on-contact.
 //      These pass on a fresh clone; read them as examples of "done".
-//   🔨 YOUR GAPS (test.fixme → skipped) — flip to test( as you implement:
-//        Gap 1 (main):    specs/01-player-movement.md  (held-to-move, reverse)
-//        Gap 2 (stretch): specs/02-power-mode.md        (power +50, eat-combo)
+//   🔨 YOUR GAPS (test.fixme → skipped) — WRITE THE SPEC from these tests, then
+//      implement and flip to test(:
+//        Gap 1 (main):    player movement  (held-to-move, instant reverse)
+//        Gap 2 (stretch): power mode       (power +50, eat-combo)
 //
 // Fresh clone: `npm test` → 10 passed, 4 skipped. See docs/STUBS.md for the
 // method → spec → test map; diff against renderatl-demos/workshops/render-maze-phaser.
@@ -54,7 +55,7 @@ test("walls block movement", async ({ page }) => {
   expect(blocked).toBe(false);
 });
 
-// ---- 🔨 GAP 1 player movement · specs/01-player-movement.md ----
+// ---- 🔨 GAP 1 player movement · write the spec from these two tests ----
 
 test.fixme("held-to-move: advances while held, finishes current tile and STOPS on release", async ({ page }) => {
   await boot(page);
@@ -134,7 +135,7 @@ test("clearing all collectibles wins the game", async ({ page }) => {
   expect(r.phase).toBe("won");
 });
 
-// ---- 🔨 GAP 2 power mode · specs/02-power-mode.md ----
+// ---- 🔨 GAP 2 power mode · write the spec from these two tests ----
 
 test.fixme("power pellet awards +50 and activates power mode", async ({ page }) => {
   await boot(page);
