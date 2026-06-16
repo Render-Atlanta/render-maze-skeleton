@@ -16,19 +16,23 @@ against it when you get stuck.
 
 ## The exercise
 
-The shell is done for you. **Six gameplay behaviors are stubbed out** and marked
-with `// SPEC:` / `// TODO(attendee)` comments in `src/main.js`:
+The shell is done for you — and so is almost all of the game. The maze renders,
+wings collect, the win fires, and the **blockers roam and hunt you**. The one
+thing missing: **player movement**. RenderPac-Man is a sitting duck until you
+wire the arrow keys.
 
-1. **Wall blocking** — `canMove()`
-2. **Player movement** (held-to-move + instant reverse) — `press()`, `movePlayer()`
-3. **Collectible pickup** + **win condition** — `collect()`, the win trigger in `update()`
-4. **The lemon-pepper-wet-wing / "Turnt Up" power mode** — power branch of `collect()` + `checkCollisions()`
-5. **Blockers / adversaries** (enemy AI) — `chooseDir()`
-6. **Loss condition** — life-loss branch of `checkCollisions()`
+Your assignment is one spec:
 
-Each behavior has a written spec in [`specs/`](./specs) and a corresponding
-acceptance test in [`tests/gameplay.spec.js`](./tests/gameplay.spec.js). Your job
-is to turn the specs into code.
+1. **Player movement** (held-to-move + instant reverse) — `press()`, `movePlayer()`
+
+…with an optional stretch once you survive:
+
+2. **Power mode** (eat the adversaries) — the `o` branch of `collect()` + the
+   powered branch of `checkCollisions()`
+
+Each gap has a written spec in [`specs/`](./specs) and acceptance tests in
+[`tests/gameplay.spec.js`](./tests/gameplay.spec.js). Already-built behavior is
+documented under [`specs/reference/`](./specs/reference) as worked examples.
 
 See [`docs/STUBS.md`](./docs/STUBS.md) for the exact method → spec → test map.
 
@@ -50,7 +54,7 @@ For each behavior, the loop is:
 
 Suggested order (each builds on the last):
 
-> walls → movement → collectibles → power mode → blockers & loss → win
+> Part A: **player movement** (the main gap). Stretch: **power mode**.
 
 ---
 
@@ -66,10 +70,10 @@ npm run build      # production bundle in bundle/
 npm test           # Playwright acceptance suite
 ```
 
-When you first clone this, `npm test` shows **5 passing** (the shell) and **9
-skipped** (the gameplay you haven't built yet). As you implement specs and flip
-`test.fixme`→`test`, the skipped count drops and the passing count climbs. When
-all 14 pass, you've rebuilt the game.
+When you first clone this, `npm test` shows **10 passing** and **4 skipped** —
+the game already works except player movement. The 4 skipped are your two gaps
+(movement, then power mode). Flip each `test.fixme`→`test` as you implement.
+Movement alone gets you to 12 passing; the stretch finishes all 14.
 
 ### Enabling CI
 
@@ -99,6 +103,9 @@ acceptance test in tests/gameplay.spec.js it should make pass, and I'll un-skip 
 - **On-screen D-pad** — touch controls (hold to move).
 - Title screen: switch theme (**Workshop Specs** ↔ **Atlanta Wing Run**) and
   difficulty (**Chill / Normal / Spicy**).
+
+> Note: on a fresh clone the player doesn't respond yet — wiring that is
+> `specs/01-player-movement.md`, your Part A task.
 
 ## Why it's built this way
 

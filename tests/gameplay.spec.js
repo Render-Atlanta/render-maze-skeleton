@@ -1,17 +1,17 @@
 import { test, expect } from "@playwright/test";
 
 // ===========================================================================
-// ATTENDEE ACCEPTANCE TESTS
+// ACCEPTANCE TESTS
 //
-// Each test below is declared with `test.fixme(...)`, so Playwright reports it
-// as SKIPPED — that's why CI is green even though the gameplay isn't built yet.
+// The game already works EXCEPT player movement. Tests below are split:
+//   ✅ ALREADY GREEN — walls, dot pickup, win, blocker AI, lose-on-contact.
+//      These pass on a fresh clone; read them as examples of "done".
+//   🔨 YOUR GAPS (test.fixme → skipped) — flip to test( as you implement:
+//        Gap 1 (main):    specs/01-player-movement.md  (held-to-move, reverse)
+//        Gap 2 (stretch): specs/02-power-mode.md        (power +50, eat-combo)
 //
-// As you implement a spec, change that test's `test.fixme(` to `test(` and run
-// `npm test`. Green means that behavior is done and matches the finished
-// reference (renderatl-demos/workshops/render-maze-phaser). See docs/STUBS.md
-// for which method + spec each test corresponds to.
-//
-// Suggested order: walls → movement → collectibles → power mode → blockers/loss → win.
+// Fresh clone: `npm test` → 10 passed, 4 skipped. See docs/STUBS.md for the
+// method → spec → test map; diff against renderatl-demos/workshops/render-maze-phaser.
 // ===========================================================================
 
 const BENIGN_ERROR =
@@ -41,7 +41,7 @@ async function enterPlaying(page) {
 
 test.describe.configure({ mode: "serial" });
 
-// ---- specs/01-player-movement-and-walls.md ----
+// ---- ✅ walls (provided) · specs/reference/01-walls.md ----
 
 test("walls block movement", async ({ page }) => {
   await boot(page);
@@ -53,6 +53,8 @@ test("walls block movement", async ({ page }) => {
   });
   expect(blocked).toBe(false);
 });
+
+// ---- 🔨 GAP 1 player movement · specs/01-player-movement.md ----
 
 test.fixme("held-to-move: advances while held, finishes current tile and STOPS on release", async ({ page }) => {
   await boot(page);
@@ -102,7 +104,7 @@ test.fixme("instant reverse flips direction in place", async ({ page }) => {
   expect(r.heldCol).toBe(-1);
 });
 
-// ---- specs/02-collectibles.md ----
+// ---- ✅ collectibles + win (provided) · specs/reference/02-collectibles.md ----
 
 test("collecting a regular wing awards +10 and decrements the count", async ({ page }) => {
   await boot(page);
@@ -132,7 +134,7 @@ test("clearing all collectibles wins the game", async ({ page }) => {
   expect(r.phase).toBe("won");
 });
 
-// ---- specs/03-power-mode-wet-wing.md ----
+// ---- 🔨 GAP 2 power mode · specs/02-power-mode.md ----
 
 test.fixme("power pellet awards +50 and activates power mode", async ({ page }) => {
   await boot(page);
@@ -167,7 +169,7 @@ test.fixme("eating a blocker during power mode awards a combo and respawns it", 
   expect(r.eaten).toBe(true);
 });
 
-// ---- specs/04-blockers-and-loss.md ----
+// ---- ✅ blockers + loss (provided) · specs/reference/04-blockers-and-loss.md ----
 
 test("colliding with a blocker without power loses a life; zero lives loses the game", async ({ page }) => {
   await boot(page);
