@@ -17,6 +17,18 @@ mode). Search `src/main.js` for `TODO(attendee)` — they cluster in two gaps.
 | `collect()` — `o` branch | No-op — score +50, start power mode | "power pellet awards +50 and activates power mode" |
 | `checkCollisions()` — powered branch | No-op — eat blocker, combo 100→800, respawn | "eating a blocker during power mode…" |
 
+## Gap 3 — AutoSprite player animation (optional visual polish)
+
+This gap is only for groups that have movement and power mode green. The assets
+are already committed under `assets/autosprite/`; do not generate art live.
+
+| Surface (in `src/main.js`) | What's missing | Verification |
+|---|---|---|
+| `preload()` | Load idle image and four directional run sheets with `load.spritesheet` | Game boots with no missing texture errors |
+| `create()` | Create Phaser animation keys for up/down/left/right | Animation keys exist in `this.anims` |
+| `buildBoard()` | Replace `add.image(..., "player")` with `add.sprite(..., "player-idle")` | Player still appears at the start tile |
+| `syncSprites()` | Choose idle/run animation from `player.dir`; preserve reduced motion | Manual QA: idle when stopped, directional run while moving |
+
 ## Already implemented (was stubbed; restored from the reference)
 
 These run on a fresh clone — read them as worked examples (`specs/reference/`),

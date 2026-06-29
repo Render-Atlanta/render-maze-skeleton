@@ -147,7 +147,9 @@ last step is **ship** (`/ship-it`: review → PR → green CI → merge, behind 
 **You leave with:** the cloned skeleton, your filled `my-feature-spec.md` + plan,
 and the loop itself. **Stretch:** run the same loop for power mode — generate the
 spec from its two skipped tests (power +50, eat-combo), then implement; all 14
-green = the game is complete.
+green = the game is complete. **Visual polish stretch:** if the game is already
+green, use [`specs/stretch/03-autosprite-player-animation.md`](./specs/stretch/03-autosprite-player-animation.md)
+to wire the committed AutoSprite RenderMan sheets into Phaser.
 
 ## If you get stuck
 
@@ -155,5 +157,7 @@ green = the game is complete.
   `workshops/render-maze-phaser/src/main.js`. Method names and the maze match —
   diff against it.
 - `docs/STUBS.md` maps every stub → its spec → its test.
+- AutoSprite art is already committed under `assets/autosprite/`; do not spend
+  workshop time generating art live.
 - Tests are deterministic (`window.__scene`, `workers: 1`) — a red test is a real
   signal, not flake.
