@@ -55,6 +55,8 @@ For each behavior, the loop is:
 Suggested order (each builds on the last):
 
 > Part A: **player movement** (the main gap). Stretch: **power mode**.
+> Optional polish stretch: **AutoSprite RenderMan animation** after the game is
+> complete.
 
 ---
 
@@ -74,6 +76,23 @@ When you first clone this, `npm test` shows **10 passing** and **4 skipped** —
 the game already works except player movement. The 4 skipped are your two gaps
 (movement, then power mode). Flip each `test.fixme`→`test` as you implement.
 Movement alone gets you to 12 passing; the stretch finishes all 14.
+
+### Optional visual polish stretch
+
+The repo includes pre-generated AutoSprite sheets under
+[`assets/autosprite/`](./assets/autosprite):
+
+- `renderman-idle.png`
+- `renderman-run-up.png`
+- `renderman-run-down.png`
+- `renderman-run-left.png`
+- `renderman-run-right.png`
+
+Use [`specs/stretch/03-autosprite-player-animation.md`](./specs/stretch/03-autosprite-player-animation.md)
+only after the movement and power-mode loops are green. This stretch replaces the
+static Pac-Man-style SVG with a directional RenderMan sprite. Do not call
+AutoSprite live during the workshop; the assets are already committed so the
+exercise stays focused on wiring, verification, and visual QA.
 
 ### Enabling CI
 
