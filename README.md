@@ -30,9 +30,12 @@ Your assignment is one spec:
 2. **Power mode** (eat the adversaries) — the `o` branch of `collect()` + the
    powered branch of `checkCollisions()`
 
-Each gap has a written spec in [`specs/`](./specs) and acceptance tests in
-[`tests/gameplay.spec.js`](./tests/gameplay.spec.js). Already-built behavior is
+Each gap has acceptance tests in
+[`tests/gameplay.spec.js`](./tests/gameplay.spec.js). The overview lives in
+[`specs/00-overview.md`](./specs/00-overview.md), and already-built behavior is
 documented under [`specs/reference/`](./specs/reference) as worked examples.
+For the movement and power-mode gaps, write or confirm the small behavior spec
+from the skipped tests before implementing.
 
 See [`docs/STUBS.md`](./docs/STUBS.md) for the exact method → spec → test map.
 
@@ -40,17 +43,23 @@ See [`docs/STUBS.md`](./docs/STUBS.md) for the exact method → spec → test ma
 
 ## Workshop flow
 
-For each behavior, the loop is:
+For Workshop 2 Loop Engineering, start with [`AI_WORKFLOW.md`](./AI_WORKFLOW.md)
+and [`WORKSHOP_PROGRESS.md`](./WORKSHOP_PROGRESS.md). For each behavior, the loop
+is:
 
-1. **Read the spec** in `specs/` (start with `00-overview.md`).
-2. **Feed it to your AI coding agent** and ask for a short implementation plan
+1. **Pick one skipped behavior** in `tests/gameplay.spec.js`.
+2. **Read the context** in `docs/STUBS.md`, `specs/00-overview.md`, the matching
+   tests, and the matching stub.
+3. **Write or confirm acceptance notes** from the skipped tests.
+4. **Feed that context to your AI coding agent** and ask for a short implementation plan
    for that *one* spec only.
-3. **Implement the stub** in `src/main.js` (replace the `TODO(attendee)` body).
-4. **Turn on the acceptance test**: in `tests/gameplay.spec.js`, change that
+5. **Implement the stub** in `src/main.js` (replace the `TODO(attendee)` body).
+6. **Turn on the acceptance test**: in `tests/gameplay.spec.js`, change that
    behavior's `test.fixme(` to `test(`.
-5. **Run `npm test`** — green means it matches the reference.
-6. **Run the game** (`npm run dev`) and play it to feel the behavior.
-7. Repeat for the next spec.
+7. **Run `npm test`** — green means it matches the reference.
+8. **Record evidence** in `WORKSHOP_PROGRESS.md`.
+9. **Run the game** (`npm run dev`) and play it to feel the behavior.
+10. Repeat for the next behavior only after evidence is recorded.
 
 Suggested order (each builds on the last):
 
@@ -107,10 +116,9 @@ token lacking the `workflow` scope.
 ## Useful prompt
 
 ```text
-Read specs/<NN-the-spec>.md and the stubbed method it names in src/main.js.
-Write a short plan for THAT spec only, then implement it — keep the change small
-and don't touch the working shell. After the change, tell me exactly which
-acceptance test in tests/gameplay.spec.js it should make pass, and I'll un-skip it.
+Read AI_WORKFLOW.md, WORKSHOP_PROGRESS.md, docs/STUBS.md, specs/00-overview.md,
+tests/gameplay.spec.js, and only the player movement stubs in src/main.js.
+Give me a short plan for Gap 1 only, then wait for approval before editing.
 ```
 
 ---
