@@ -1,5 +1,9 @@
 # Stub Index
 
+> ✅ **`workshop-solution` — nothing here is stubbed.** Level progression is implemented
+> and the harness is installed. This file is kept as the map of what *was* open on
+> `workshop-starter`; the "❌ missing" table below is the starter's state, not this one.
+
 > **Branch:** `workshop-starter` (Part 3 · Harness Engineering).
 > On this branch there are **no `TODO(attendee)` stubs left in `src/main.js`** —
 > and that is deliberate. See "Why there's no stub" below.

@@ -1,0 +1,24 @@
+{
+  "repo": "render-maze-skeleton",
+  "activeFeature": "level-progression",
+  "features": [
+    {
+      "id": "level-progression",
+      "status": "active",
+      "title": "Level progression",
+      "summary": "Clearing the board advances to the next level instead of ending the run: increment the level, restore collectibles, preserve score and lives, reset positions, ramp blocker speed, show a level indicator. Clearing the FINAL level still wins.",
+      "targetFiles": ["src/main.js"],
+      "acceptance": [
+        "Test 'clearing the board advances to the next level': a run starts on level 1 of a maxLevel > 1; clearing all wings sets level to 2, restores the collectibles, keeps the phase out of 'won', and preserves score and lives.",
+        "Test 'each level ramps blocker speed': levelSpeedFactor() rises with the level — the factor at level 3 exceeds level 2, which exceeds level 1.",
+        "Test 'clearing the board on the final level wins the game' (already green): clearing the board at maxLevel still ends the run in 'won'. It must STAY green — advancing forever is not the feature."
+      ],
+      "scopeBoundary": "Modify only the win/level path. Do NOT touch movement (press/movePlayer), loss (checkCollisions), or blocker AI (chooseDir).",
+      "gate": "npm run check",
+      "doneWhen": "npm run check is green with 0 skipped tests, and PROGRESS.md records the evidence."
+    },
+    { "id": "bonus-wing", "status": "backlog", "title": "Bonus wing (timed fruit)" },
+    { "id": "extra-life", "status": "backlog", "title": "Extra life at a score threshold" },
+    { "id": "ghost-personalities", "status": "backlog", "title": "Distinct blocker targeting (Blinky/Pinky/Inky/Clyde)" }
+  ]
+}

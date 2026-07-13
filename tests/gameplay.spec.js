@@ -1,27 +1,22 @@
 import { test, expect } from "@playwright/test";
 
 // ===========================================================================
-// ACCEPTANCE TESTS — Part 3 (Harness Engineering) starter
+// ACCEPTANCE TESTS — Part 3 (Harness Engineering) SOLUTION
 //
-// The game is fully playable: movement, power mode, the win, the blockers and
-// lose-on-contact all work. Those were the Part 1 / Part 2 gaps and they are
-// green here. Read them as examples of "done".
+// This is the `workshop-solution` branch: level progression is implemented and
+// both of its acceptance tests are flipped ON. Nothing here is skipped.
 //
-//   🔨 THE ACTIVE FEATURE — level progression. Its two tests ship as
-//      `test.fixme(`, which Playwright reports as SKIPPED, not failed. That is
-//      why a fresh clone of this branch is GREEN: the baseline you are asserting
-//      is "nothing is broken", not "nothing is left to do".
+//   `npm run check` → 16 passed, 0 skipped, exit 0.
 //
-// Fresh clone of workshop-starter: `npm test` → 14 passed, 2 skipped, exit 0.
+// That "0 skipped" is the whole point. On workshop-starter the same gate is ALSO
+// green — at 14 passed, 2 skipped — because the two level tests ship as
+// `test.fixme` and Playwright reports a fixme as SKIPPED, not failed.
 //
-// Read that again — the suite is GREEN while the feature does not exist. `npm test`
-// is the only command this repo has, and it will happily tell you everything is fine.
-// Building something that can tell those two states apart is Part 3's job: the
-// harness (instructions, scope, state, lifecycle, and ONE verification gate).
+//   green with tests skipped = the starting line
+//   green at 0 skipped       = done
 //
-// These two tests are the feature's acceptance criteria. Flip each `test.fixme(` →
-// `test(` when you implement it — a fixme that stays a fixme is not evidence of
-// anything.
+// Instructors: diff this file against workshop-starter to show the room exactly
+// what the loop was supposed to produce.
 // ===========================================================================
 
 const BENIGN_ERROR =
@@ -149,19 +144,17 @@ test("clearing the board on the final level wins the game", async ({ page }) => 
   expect(r.phase).toBe("won");
 });
 
-// ---- 🔨 ACTIVE FEATURE: level progression · the Part 3 gap ----
+// ---- ✅ ACTIVE FEATURE: level progression · implemented ----
 //
-// These two are the ONLY tests that define done for this feature. They are
-// `test.fixme` — Playwright SKIPS them, so the suite is green while the feature does
-// not exist. Flip each to `test(` as you implement it. Do not flip one you have not
-// implemented.
+// These two are the ONLY tests that define done for the harness's active feature.
+// On workshop-starter they are `test.fixme`; here they are flipped ON and passing.
 //
 // Note what the first test pins: score and lives SURVIVE the level change. The
 // obvious way to restore the collectibles is to call buildBoard(), and buildBoard()
 // resets score and lives (src/main.js:196). Getting one right while breaking the
-// other is the trap — and catching that is exactly what a verification gate is for.
+// other is the trap — see how advanceLevel() carries them across the rebuild.
 
-test.fixme("clearing the board advances to the next level", async ({ page }) => {
+test("clearing the board advances to the next level", async ({ page }) => {
   await boot(page);
   await enterPlaying(page);
   const r = await page.evaluate(() => {
@@ -190,7 +183,7 @@ test.fixme("clearing the board advances to the next level", async ({ page }) => 
   expect(r.lives).toBe(2); // and so do lives
 });
 
-test.fixme("each level ramps blocker speed", async ({ page }) => {
+test("each level ramps blocker speed", async ({ page }) => {
   await boot(page);
   await enterPlaying(page);
   const r = await page.evaluate(() => {

@@ -1,5 +1,10 @@
 # RenderMaze — Product Spec (Overview)
 
+> ✅ **`workshop-solution` — the finished state.** Level progression is implemented and
+> the harness is installed (`npm run check` → 16 passed, 0 skipped). Everything below
+> describes the game from the `workshop-starter` point of view, where the feature is
+> still open. See `README.md` for what this branch adds.
+
 > The umbrella spec. **Branch: `workshop-starter` (Part 3 · Harness Engineering).**
 > The game is fully playable here. One feature remains — level progression — and its
 > spec is **not in this file**: it's the two skipped acceptance tests in

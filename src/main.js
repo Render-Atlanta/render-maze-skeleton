@@ -1,30 +1,26 @@
 /* ============================================================
-   RenderMaze — Lemon Pepper Run  ·  WORKSHOP STARTER (Part 3)
+   RenderMaze — Lemon Pepper Run  ·  WORKSHOP SOLUTION (Part 3)
    Held-to-move maze runner with sprite collectibles + juice.
 
-   This is the PART 3 (Harness Engineering) starter. The whole game is
-   alive and playable: the maze renders, the player moves, wings collect,
-   power mode flips the blockers, the win fires, and the blockers roam and
-   hunt. Movement and power mode — the Part 1 / Part 2 gaps — are DONE here.
+   This is the PART 3 (Harness Engineering) SOLUTION — what the loop is
+   supposed to produce. Compared to workshop-starter, it has:
 
-   One feature remains:
+     1. THE HARNESS, installed at the repo root:
+        AGENTS.md · feature_list.json · PROGRESS.md · init.sh · verification.md
+        …plus the gate itself: `npm run check` in package.json.
 
-     ACTIVE FEATURE: level progression
-       Clearing the board should advance to the next level instead of
-       ending the run — until the final level, which still wins.
+     2. THE FEATURE the harness drove: level progression —
+        advanceLevel() + levelSpeedFactor(), on the win/level path ONLY,
+        inside the scope boundary AGENTS.md declares.
 
-   There is no TODO recipe for it in this file, on purpose. Part 3's exercise is
-   not "implement this from a comment" — it is to BUILD THE HARNESS that makes
-   the repo safe for an agent to work in (instructions, scope, state, lifecycle,
-   verification), and then ship the feature through it.
+   `npm run check` -> 16 passed, 0 skipped, exit 0.
 
-   Today this repo has none of that: no AGENTS.md, no feature_list.json, no
-   PROGRESS.md, no init.sh, no verification gate — `npm test` is the only command
-   there is. You add them.
+   On workshop-starter the suite is ALSO green — 14 passed, 2 skipped — because
+   the level tests ship as `test.fixme`, which Playwright reports as skipped, not
+   failed. Green with tests skipped is the starting line. Green at 0 skipped is
+   done. Everything in this file's harness exists to tell those two apart.
 
-   The feature's acceptance criteria are the two `test.fixme` level tests in
-   tests/gameplay.spec.js. The seam is marked below with ACTIVE FEATURE at the
-   win trigger in update().
+   Instructors: `git diff workshop-starter -- src/main.js` is the whole feature.
    ============================================================ */
 import * as Phaser from "phaser";
 
@@ -40,6 +36,8 @@ const TILE = 32;
 const POWER_MS = 6500;
 const ENEMY_RESPAWN_MS = 3000;
 const PLAYER_SPEED = 6.7; // tiles/sec
+const MAX_LEVEL = 3;      // clearing THIS level wins the run
+const LEVEL_SPEED_STEP = 0.15; // blockers get 15% faster per level
 const MAZE = [
   "###################",
   "#P....#.....#....o#",
@@ -121,6 +119,8 @@ class MazeScene extends Phaser.Scene {
     this.selTheme = "atlanta";
     this.difficulty = "normal";
     this.lives0 = 3;
+    this.level = 1;
+    this.maxLevel = MAX_LEVEL;
     this.best = parseInt(localStorage.getItem("rendermaze-best") || "0", 10) || 0;
     this.heldDir = null;
 
@@ -226,13 +226,35 @@ class MazeScene extends Phaser.Scene {
 
   // ---------- lifecycle ----------
   startGame(){
+    this.level = 1; // a new run always starts on level 1
     this.buildBoard(this.selTheme);
+    this.readyText.setText("READY");
     this.phase = "ready";
     this.readyUntil = this.time.now + 1500;
     this.ui.hideOverlays();
     this.ui.updateHud(this);
   }
   restart(){ this.startGame(); }
+
+  // Clearing the board advances the run instead of ending it — until the final level,
+  // which still wins. The run gets longer, not unwinnable.
+  advanceLevel(){
+    if(this.level >= this.maxLevel){ this.endGame(true); return; }
+    // buildBoard() is what restores the collectibles and resets everyone's position,
+    // but it also zeroes score and lives on its way through. Carry those across it.
+    const score = this.score, displayScore = this.displayScore, lives = this.lives;
+    this.level += 1;
+    this.buildBoard(this.selTheme);
+    this.score = score; this.displayScore = displayScore; this.lives = lives;
+    this.readyText.setText("LEVEL " + this.level);
+    this.phase = "ready";
+    this.readyUntil = this.time.now + 1500;
+    this.ui.updateHud(this);
+  }
+
+  // Per-level blocker speed multiplier. Level 1 is 1.0 (unchanged), and each level
+  // after it is LEVEL_SPEED_STEP faster.
+  levelSpeedFactor(){ return 1 + (this.level - 1) * LEVEL_SPEED_STEP; }
   quitToTitle(){ this.buildBoard(this.selTheme); this.phase="title"; this.ui.showTitle(); }
   pickTheme(t){ if(t===this.selTheme) return; this.selTheme=t; this.buildBoard(t); this.phase="title"; this.ui.renderLegend(t); this.ui.showTitle(); }
   setDifficulty(d){ this.difficulty = d; }
@@ -289,14 +311,11 @@ class MazeScene extends Phaser.Scene {
     if(this.phase==="playing"){
       this.movePlayer(dt);
       const powered = this.powerUntil > time;
-      const eSpeed = (powered?1.95:3.15) * (DIFF[this.difficulty]||1);
+      const eSpeed = (powered?1.95:3.15) * (DIFF[this.difficulty]||1) * this.levelSpeedFactor();
       this.enemies.forEach((e)=>{ if(e.eatenUntil>time) return; this.moveEnemy(e, eSpeed, dt); });
       this.enemies.forEach((e)=>{ if(e.eatenUntil>0 && e.eatenUntil<=time){ e.row=e.spawnRow; e.col=e.spawnCol; e.p=0; e.dir={row:0,col:1}; e.eatenUntil=0; } });
       this.checkCollisions(time);
-      // ACTIVE FEATURE (level progression): today, clearing the board always ends the
-      // run. It should advance to the next level instead — until the final level, which
-      // still wins. Acceptance: the two level tests in tests/gameplay.spec.js.
-      if(this.left<=0) this.endGame(true);
+      if(this.left<=0) this.advanceLevel();
     }
 
     this.syncSprites(time);
@@ -427,6 +446,7 @@ class MazeScene extends Phaser.Scene {
     this.player = { ...this.player, ...this.player.start, dir:null, p:0, start:this.player.start };
     this.heldDir = null; this.powerUntil = 0;
     this.enemies.forEach((e)=>{ e.row=e.spawnRow; e.col=e.spawnCol; e.p=0; e.dir={row:0,col:1}; e.eatenUntil=0; });
+    this.readyText.setText("READY"); // a death mid-level must not keep showing the level banner
     this.phase = "ready"; this.readyUntil = this.time.now + 1100;
   }
 
