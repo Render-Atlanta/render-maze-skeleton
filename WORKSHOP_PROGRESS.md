@@ -1,8 +1,15 @@
 # Workshop Progress
 
+> ⚠️ **Superseded on `workshop-starter`.** This is the **Part 2** progress log, and the
+> behavior it tracks (player movement) is already implemented on this branch.
+>
+> In Part 3 you write the harness's own state file, `PROGRESS.md` — this one is a decent
+> model of the shape (command, result, files changed, remaining risk), so read it before
+> you do. Kept only for that.
+
 ## Active Behavior
 
-Player movement: held-to-move plus instant reverse.
+Player movement: held-to-move plus instant reverse. **(Done on this branch.)**
 
 ## Acceptance Notes
 

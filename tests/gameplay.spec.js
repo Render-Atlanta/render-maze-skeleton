@@ -1,18 +1,27 @@
 import { test, expect } from "@playwright/test";
 
 // ===========================================================================
-// ACCEPTANCE TESTS
+// ACCEPTANCE TESTS — Part 3 (Harness Engineering) starter
 //
-// The game already works EXCEPT player movement. Tests below are split:
-//   ✅ ALREADY GREEN — walls, dot pickup, win, blocker AI, lose-on-contact.
-//      These pass on a fresh clone; read them as examples of "done".
-//   🔨 YOUR GAPS (test.fixme → skipped) — WRITE THE SPEC from these tests, then
-//      implement and flip to test(:
-//        Gap 1 (main):    player movement  (held-to-move, instant reverse)
-//        Gap 2 (stretch): power mode       (power +50, eat-combo)
+// The game is fully playable: movement, power mode, the win, the blockers and
+// lose-on-contact all work. Those were the Part 1 / Part 2 gaps and they are
+// green here. Read them as examples of "done".
 //
-// Fresh clone: `npm test` → 10 passed, 4 skipped. See docs/STUBS.md for the
-// method → spec → test map; diff against renderatl-demos/workshops/render-maze-phaser.
+//   🔨 THE ACTIVE FEATURE — level progression. Its two tests ship as
+//      `test.fixme(`, which Playwright reports as SKIPPED, not failed. That is
+//      why a fresh clone of this branch is GREEN: the baseline you are asserting
+//      is "nothing is broken", not "nothing is left to do".
+//
+// Fresh clone of workshop-starter: `npm test` → 14 passed, 2 skipped, exit 0.
+//
+// Read that again — the suite is GREEN while the feature does not exist. `npm test`
+// is the only command this repo has, and it will happily tell you everything is fine.
+// Building something that can tell those two states apart is Part 3's job: the
+// harness (instructions, scope, state, lifecycle, and ONE verification gate).
+//
+// These two tests are the feature's acceptance criteria. Flip each `test.fixme(` →
+// `test(` when you implement it — a fixme that stays a fixme is not evidence of
+// anything.
 // ===========================================================================
 
 const BENIGN_ERROR =
@@ -55,9 +64,9 @@ test("walls block movement", async ({ page }) => {
   expect(blocked).toBe(false);
 });
 
-// ---- 🔨 GAP 1 player movement · write the spec from these two tests ----
+// ---- ✅ player movement (Part 1 gap — done) ----
 
-test.fixme("held-to-move: advances while held, finishes current tile and STOPS on release", async ({ page }) => {
+test("held-to-move: advances while held, finishes current tile and STOPS on release", async ({ page }) => {
   await boot(page);
   await enterPlaying(page);
   const r = await page.evaluate(() => {
@@ -85,7 +94,7 @@ test.fixme("held-to-move: advances while held, finishes current tile and STOPS o
   expect(r.afterIdle).toBe(r.afterRelease); // no drift after release
 });
 
-test.fixme("instant reverse flips direction in place", async ({ page }) => {
+test("instant reverse flips direction in place", async ({ page }) => {
   await boot(page);
   await enterPlaying(page);
   const r = await page.evaluate(() => {
@@ -123,11 +132,16 @@ test("collecting a regular wing awards +10 and decrements the count", async ({ p
   expect(r.tile).toBe(" ");
 });
 
-test("clearing all collectibles wins the game", async ({ page }) => {
+test("clearing the board on the final level wins the game", async ({ page }) => {
   await boot(page);
   await enterPlaying(page);
   const r = await page.evaluate(() => {
     const s = window.__scene;
+    // Put the run on its final level. Before level progression exists there is only
+    // one board, so every board is the final board and this is a no-op — which is why
+    // this test is green on the starter AND must stay green once you implement the
+    // feature. Clearing the LAST level still wins; clearing any earlier one must not.
+    if (typeof s.level === "number" && typeof s.maxLevel === "number") s.level = s.maxLevel;
     s.left = 0;
     s.update(s.time.now, 16);
     return { phase: s.phase };
@@ -135,9 +149,68 @@ test("clearing all collectibles wins the game", async ({ page }) => {
   expect(r.phase).toBe("won");
 });
 
-// ---- 🔨 GAP 2 power mode · write the spec from these two tests ----
+// ---- 🔨 ACTIVE FEATURE: level progression · the Part 3 gap ----
+//
+// These two are the ONLY tests that define done for this feature. They are
+// `test.fixme` — Playwright SKIPS them, so the suite is green while the feature does
+// not exist. Flip each to `test(` as you implement it. Do not flip one you have not
+// implemented.
+//
+// Note what the first test pins: score and lives SURVIVE the level change. The
+// obvious way to restore the collectibles is to call buildBoard(), and buildBoard()
+// resets score and lives (src/main.js:196). Getting one right while breaking the
+// other is the trap — and catching that is exactly what a verification gate is for.
 
-test.fixme("power pellet awards +50 and activates power mode", async ({ page }) => {
+test.fixme("clearing the board advances to the next level", async ({ page }) => {
+  await boot(page);
+  await enterPlaying(page);
+  const r = await page.evaluate(() => {
+    const s = window.__scene;
+    const levelBefore = s.level;
+    s.score = 120;
+    s.lives = 2;
+    s.left = 0; // board cleared
+    s.update(s.time.now, 16); // the win/level path runs here
+    return {
+      levelBefore,
+      level: s.level,
+      left: s.left,
+      phase: s.phase,
+      score: s.score,
+      lives: s.lives,
+      maxLevel: s.maxLevel,
+    };
+  });
+  expect(r.levelBefore).toBe(1); // a new run starts on level 1
+  expect(r.maxLevel).toBeGreaterThan(1); // …and there is more than one level to reach
+  expect(r.level).toBe(2); // clearing the board advances
+  expect(r.left).toBeGreaterThan(0); // collectibles are restored for the new level
+  expect(r.phase).not.toBe("won"); // clearing an early level is not winning the run
+  expect(r.score).toBe(120); // score carries over
+  expect(r.lives).toBe(2); // and so do lives
+});
+
+test.fixme("each level ramps blocker speed", async ({ page }) => {
+  await boot(page);
+  await enterPlaying(page);
+  const r = await page.evaluate(() => {
+    const s = window.__scene;
+    // The per-level speed factor blockers are scaled by. It must rise with the level.
+    s.level = 1;
+    const l1 = s.levelSpeedFactor();
+    s.level = 2;
+    const l2 = s.levelSpeedFactor();
+    s.level = 3;
+    const l3 = s.levelSpeedFactor();
+    return { l1, l2, l3 };
+  });
+  expect(r.l2).toBeGreaterThan(r.l1); // level 2 blockers outrun level 1
+  expect(r.l3).toBeGreaterThan(r.l2); // and it keeps ramping
+});
+
+// ---- ✅ power mode (Part 2 gap — done) ----
+
+test("power pellet awards +50 and activates power mode", async ({ page }) => {
   await boot(page);
   await enterPlaying(page);
   const r = await page.evaluate(() => {
@@ -151,7 +224,7 @@ test.fixme("power pellet awards +50 and activates power mode", async ({ page }) 
   expect(r.powered).toBe(true);
 });
 
-test.fixme("eating a blocker during power mode awards a combo and respawns it", async ({ page }) => {
+test("eating a blocker during power mode awards a combo and respawns it", async ({ page }) => {
   await boot(page);
   await enterPlaying(page);
   const r = await page.evaluate(() => {

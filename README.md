@@ -1,71 +1,94 @@
-# RenderMaze — Workshop Skeleton
+# RenderMaze — Workshop Starter (Part 3 · Harness Engineering)
 
-A **deliberately-incomplete** maze runner for the RenderATL University
-**Spec-Driven Development** workshop. You start from a working game *shell* —
-the maze renders, themes switch, the HUD and legend are live — and implement the
-**gameplay** yourself, one spec at a time, using an AI coding agent.
+> **You are on `workshop-starter`.** This branch is the starting point for
+> **Part 3 — Harness Engineering**. The game is *playable*: the player moves,
+> power mode works, the win fires, the blockers hunt. Movement and power mode
+> were the Part 1 / Part 2 gaps and they are **done** here.
+>
+> Looking for the Part 1 spec-driven exercise (where the player *can't* move)?
+> That's `main`.
 
-This is the skeleton. The finished reference it's derived from lives in
-`Render-Atlanta/renderatl-demos` at `workshops/render-maze-phaser` — compare
-against it when you get stuck.
+A maze runner for RenderATL University. In Part 3 you don't hand-write the
+feature — you build the **harness** that makes this repo safe for an AI agent to
+work in, and then you ship the feature through it.
 
 > Built with [Phaser 3](https://phaser.io) + [Vite](https://vitejs.dev). Plain
 > npm — no monorepo, no framework setup. Clone it and go.
 
 ---
 
-## The exercise
+## The problem, in one command
 
-The shell is done for you — and so is almost all of the game. The maze renders,
-wings collect, the win fires, and the **blockers roam and hunt you**. The one
-thing missing: **player movement**. RenderPac-Man is a sitting duck until you
-wire the arrow keys.
+```sh
+npm install && npm test
+```
 
-Your assignment is one spec:
+```text
+14 passed, 2 skipped
+```
 
-1. **Player movement** (held-to-move + instant reverse) — `press()`, `movePlayer()`
+**Green. Exit 0. And the feature you're here to build does not exist.**
 
-…with an optional stretch once you survive:
+The two skipped tests are the acceptance criteria for level progression, and they
+ship as `test.fixme` — which Playwright reports as *skipped*, not *failed*. So the
+only verification this repo has will cheerfully tell you everything is fine.
 
-2. **Power mode** (eat the adversaries) — the `o` branch of `collect()` + the
-   powered branch of `checkCollisions()`
+Now look at what else is missing. There is no `AGENTS.md` telling an agent how to
+work here. Nothing that says which feature is in scope, or which files are off
+limits. Nowhere to record what was tried. No command that means "this repo is
+shippable." Point a capable agent at this repo and it will wander — not because
+it's a bad model, but because the repo tells it nothing.
 
-Each gap has acceptance tests in
-[`tests/gameplay.spec.js`](./tests/gameplay.spec.js). The overview lives in
-[`specs/00-overview.md`](./specs/00-overview.md), and already-built behavior is
-documented under [`specs/reference/`](./specs/reference) as worked examples.
-For the movement and power-mode gaps, write or confirm the small behavior spec
-from the skipped tests before implementing.
-
-See [`docs/STUBS.md`](./docs/STUBS.md) for the exact method → spec → test map.
+**That's what you're fixing today. Not the game — the repo.**
 
 ---
 
-## Workshop flow
+## The exercise: build the harness
 
-For Workshop 2 Loop Engineering, start with [`AI_WORKFLOW.md`](./AI_WORKFLOW.md)
-and [`WORKSHOP_PROGRESS.md`](./WORKSHOP_PROGRESS.md). For each behavior, the loop
-is:
+Five files. Five subsystems. You add all of them:
 
-1. **Pick one skipped behavior** in `tests/gameplay.spec.js`.
-2. **Read the context** in `docs/STUBS.md`, `specs/00-overview.md`, the matching
-   tests, and the matching stub.
-3. **Write or confirm acceptance notes** from the skipped tests.
-4. **Feed that context to your AI coding agent** and ask for a short implementation plan
-   for that *one* spec only.
-5. **Implement the stub** in `src/main.js` (replace the `TODO(attendee)` body).
-6. **Turn on the acceptance test**: in `tests/gameplay.spec.js`, change that
-   behavior's `test.fixme(` to `test(`.
-7. **Run `npm test`** — green means it matches the reference.
-8. **Record evidence** in `WORKSHOP_PROGRESS.md`.
-9. **Run the game** (`npm run dev`) and play it to feel the behavior.
-10. Repeat for the next behavior only after evidence is recorded.
+| Subsystem | File | What it has to do |
+|---|---|---|
+| **Instructions** | `AGENTS.md` | Repo map, how to run it, and the scope boundary |
+| **Scope** | `feature_list.json` | Exactly ONE active feature, with acceptance criteria |
+| **State** | `PROGRESS.md` | Evidence — command, result, files changed, remaining risk |
+| **Lifecycle** | `init.sh` | Assert the baseline *before* anything is edited |
+| **Verification** | `npm run check` | ONE command that says whether the repo is shippable |
 
-Suggested order (each builds on the last):
+Then you run exactly one feature through it.
 
-> Part A: **player movement** (the main gap). Stretch: **power mode**.
-> Optional polish stretch: **AutoSprite RenderMan animation** after the game is
-> complete.
+**Active feature: level progression.** Clearing the board should advance to the
+next level instead of ending the run — preserving score and lives, restoring the
+collectibles, ramping blocker speed — **until the final level, which still wins.**
+
+There's no `TODO(attendee)` recipe for it in `src/main.js`, on purpose. Its
+acceptance criteria are the two `test.fixme` tests in
+[`tests/gameplay.spec.js`](./tests/gameplay.spec.js). Read them.
+
+**Scope boundary:** the win/level path only. Do not touch movement (`press`,
+`movePlayer`), loss (`checkCollisions`), or blocker AI (`chooseDir`).
+
+---
+
+## The loop
+
+1. **Install the harness** — write the five files above.
+2. **Wire the gate.** There's no `npm run check` in `package.json` yet. Add one,
+   so there's a single command that proves the repo is shippable. (`npm test`
+   only runs the suite; a gate should also prove the thing still builds.)
+3. **Run your `init.sh`** and assert the baseline: 14 passed, 2 skipped. If your
+   lifecycle step can't tell that apart from a broken repo, it isn't done.
+4. **Flip one `test.fixme(` → `test(`** and run the gate. **Watch it go red.** A
+   test you never saw fail is not a test.
+5. **Give your agent the harness** — not a paragraph of chat — and ask for a
+   short plan for that one feature. Review the plan before any code is written.
+6. **Implement** in `src/main.js`, inside the scope boundary.
+7. **Run the gate** until it's green **with 0 skipped**.
+8. **Record the evidence** in `PROGRESS.md`: the command, the result, the skip
+   count, the remaining risk.
+
+The finished state — harness installed, gate wired, feature shipped — is on the
+**`workshop-solution`** branch. Diff against it when you're stuck.
 
 ---
 
@@ -77,14 +100,14 @@ npm run dev        # http://127.0.0.1:5173 — play the game
 ```
 
 ```sh
+npm test           # the acceptance suite — the only gate that exists today
 npm run build      # production bundle in bundle/
-npm test           # Playwright acceptance suite
 ```
 
-When you first clone this, `npm test` shows **10 passing** and **4 skipped** —
-the game already works except player movement. The 4 skipped are your two gaps
-(movement, then power mode). Flip each `test.fixme`→`test` as you implement.
-Movement alone gets you to 12 passing; the stretch finishes all 14.
+On a fresh clone, `npm test` prints **14 passed, 2 skipped** and exits **0**.
+
+**Green with tests skipped is the starting line. Done is green at 0 skipped.**
+Building something that can tell the difference is most of Part 3.
 
 ### Optional visual polish stretch
 
@@ -98,7 +121,7 @@ The repo includes pre-generated AutoSprite sheets under
 - `renderman-run-right.png`
 
 Use [`specs/stretch/03-autosprite-player-animation.md`](./specs/stretch/03-autosprite-player-animation.md)
-only after the movement and power-mode loops are green. This stretch replaces the
+only after level progression is green at 0 skipped. This stretch replaces the
 static Pac-Man-style SVG with a directional RenderMan sprite. Do not call
 AutoSprite live during the workshop; the assets are already committed so the
 exercise stays focused on wiring, verification, and visual QA.
@@ -115,11 +138,20 @@ token lacking the `workflow` scope.
 
 ## Useful prompt
 
+Once the harness exists, this is the whole handoff — no essay in the chat window,
+just a pointer at the repo:
+
 ```text
-Read AI_WORKFLOW.md, WORKSHOP_PROGRESS.md, docs/STUBS.md, specs/00-overview.md,
-tests/gameplay.spec.js, and only the player movement stubs in src/main.js.
-Give me a short plan for Gap 1 only, then wait for approval before editing.
+Read AGENTS.md, feature_list.json, and verification.md, then the two skipped
+level-progression tests in tests/gameplay.spec.js. Do not read the rest of
+src/main.js yet.
+
+Give me a short plan for the active feature only — respecting the scope boundary
+in AGENTS.md — then wait for approval before editing anything.
 ```
+
+If that prompt isn't enough for the agent to work from, the harness is what's
+broken, not the agent. Fix the harness.
 
 ---
 
@@ -130,9 +162,6 @@ Give me a short plan for Gap 1 only, then wait for approval before editing.
 - **On-screen D-pad** — touch controls (hold to move).
 - Title screen: switch theme (**Workshop Specs** ↔ **Atlanta Wing Run**) and
   difficulty (**Chill / Normal / Spicy**).
-
-> Note: on a fresh clone the player doesn't respond yet — *writing the spec* for
-> that movement (from its failing tests) and implementing it is your Part A task.
 
 ## Why it's built this way
 

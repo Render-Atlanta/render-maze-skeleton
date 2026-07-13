@@ -1,5 +1,13 @@
 # Render Maze AI Workflow
 
+> ⚠️ **Superseded on `workshop-starter`.** This is the **Part 2 (Loop Engineering)**
+> workflow — a loop that lives in a doc and depends on you remembering to follow it.
+>
+> Part 3's job is to replace it with a loop that lives in the **repo**: `AGENTS.md`,
+> `feature_list.json`, `PROGRESS.md`, `init.sh`, and one `npm run check` gate. None of
+> those exist here yet — building them is today's exercise. Read this as the thing
+> you're about to make executable. See [`README.md`](./README.md).
+
 ## Goal
 
 Implement one gameplay behavior at a time using tests, stubs, and evidence.

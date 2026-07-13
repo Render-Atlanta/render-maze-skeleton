@@ -1,20 +1,30 @@
 /* ============================================================
-   RenderMaze — Lemon Pepper Run  ·  WORKSHOP SKELETON
+   RenderMaze — Lemon Pepper Run  ·  WORKSHOP STARTER (Part 3)
    Held-to-move maze runner with sprite collectibles + juice.
 
-   DELIBERATELY-INCOMPLETE workshop skeleton. The whole game is alive —
-   the maze renders, wings collect, the win fires, and the blockers roam
-   and hunt — EXCEPT one thing: the player doesn't move. Two gaps remain,
-   stubbed below with TODO(attendee). There is NO spec handed to you for
-   them — WRITING the spec (from the failing tests) is the exercise:
+   This is the PART 3 (Harness Engineering) starter. The whole game is
+   alive and playable: the maze renders, the player moves, wings collect,
+   power mode flips the blockers, the win fires, and the blockers roam and
+   hunt. Movement and power mode — the Part 1 / Part 2 gaps — are DONE here.
 
-     GAP 1 (main):    press / movePlayer  — player movement
-     GAP 2 (stretch): collect 'o' branch + checkCollisions powered branch — power mode
+   One feature remains:
 
-   Each gap's behavior is pinned by skipped acceptance tests in
-   tests/gameplay.spec.js. Read those + play the game → write the spec →
-   review → plan → implement → flip `test.fixme(`→`test(`. See docs/STUBS.md.
-   The finished code reference is renderatl-demos/workshops/render-maze-phaser.
+     ACTIVE FEATURE: level progression
+       Clearing the board should advance to the next level instead of
+       ending the run — until the final level, which still wins.
+
+   There is no TODO recipe for it in this file, on purpose. Part 3's exercise is
+   not "implement this from a comment" — it is to BUILD THE HARNESS that makes
+   the repo safe for an agent to work in (instructions, scope, state, lifecycle,
+   verification), and then ship the feature through it.
+
+   Today this repo has none of that: no AGENTS.md, no feature_list.json, no
+   PROGRESS.md, no init.sh, no verification gate — `npm test` is the only command
+   there is. You add them.
+
+   The feature's acceptance criteria are the two `test.fixme` level tests in
+   tests/gameplay.spec.js. The seam is marked below with ACTIVE FEATURE at the
+   win trigger in update().
    ============================================================ */
 import * as Phaser from "phaser";
 
@@ -29,6 +39,7 @@ const assetUrl = (p) => assetModules["../" + p];
 const TILE = 32;
 const POWER_MS = 6500;
 const ENEMY_RESPAWN_MS = 3000;
+const PLAYER_SPEED = 6.7; // tiles/sec
 const MAZE = [
   "###################",
   "#P....#.....#....o#",
@@ -252,14 +263,16 @@ class MazeScene extends Phaser.Scene {
   press(name){
     if(this.phase!=="playing") return;
     const d = DIRS[name]; const pl = this.player;
-    // ===== GAP 1 (main) — player movement · write the spec from the two movement tests =====
-    // TODO(attendee): support INSTANT REVERSE — if `d` is the exact opposite of
-    // the player's current dir, flip in place: step into the tile being left
-    // (pl.row/col += pl.dir), set pl.dir = d, and invert progress (pl.p = 1 - pl.p).
     this.heldDir = d;
-    // TODO(attendee): if the player is idle and `d` is open, START moving:
-    //   if(!pl.dir && this.canMove(pl.row,pl.col,d)) pl.dir = d;
-    void d; void pl; // stub: records the held direction but never starts moving
+    // Instant reverse: flip in place rather than finishing the tile first. The player
+    // is mid-tile between (row,col) and the tile ahead, so re-anchor on the tile ahead
+    // and invert progress — the on-screen position is unchanged, only the heading is.
+    if(pl.dir && d.row===-pl.dir.row && d.col===-pl.dir.col){
+      pl.row += pl.dir.row; pl.col += pl.dir.col;
+      pl.dir = d; pl.p = 1 - pl.p;
+      return;
+    }
+    if(!pl.dir && this.canMove(pl.row, pl.col, d)) pl.dir = d;
   }
   // touch hold: keep moving while pressed
   holdDir(name){ this.press(name); }
@@ -280,6 +293,9 @@ class MazeScene extends Phaser.Scene {
       this.enemies.forEach((e)=>{ if(e.eatenUntil>time) return; this.moveEnemy(e, eSpeed, dt); });
       this.enemies.forEach((e)=>{ if(e.eatenUntil>0 && e.eatenUntil<=time){ e.row=e.spawnRow; e.col=e.spawnCol; e.p=0; e.dir={row:0,col:1}; e.eatenUntil=0; } });
       this.checkCollisions(time);
+      // ACTIVE FEATURE (level progression): today, clearing the board always ends the
+      // run. It should advance to the next level instead — until the final level, which
+      // still wins. Acceptance: the two level tests in tests/gameplay.spec.js.
       if(this.left<=0) this.endGame(true);
     }
 
@@ -289,18 +305,22 @@ class MazeScene extends Phaser.Scene {
   }
 
   movePlayer(dt){
-    // ===== GAP 1 (main) — player movement · write the spec from the two movement tests =====
-    // HELD-TO-MOVE: advance the player along `pl.dir` at ~6.7 tiles/sec (scale
-    // by `dt`), accumulating progress in `pl.p`. Each time pl.p crosses 1.0:
-    //   - subtract 1 from pl.p, step to the next tile (pl.row/col += pl.dir)
-    //   - call this.collect(pl.row, pl.col)
-    //   - KEEP moving only while this.heldDir is still held AND open
-    //     (this.canMove); otherwise clear pl.dir, zero pl.p, and STOP (no drift)
-    // Also start moving from idle when heldDir points at an open tile.
-    // The finished reference (workshops/render-maze-phaser) shows the canonical
-    // loop with a guard against multi-tile jumps.
-    // TODO(attendee): implement held-to-move with stop-on-release.
-    void dt; // stub: player holds still
+    const pl = this.player;
+    // Start from idle only when the held key points somewhere open.
+    if(!pl.dir && this.heldDir && this.canMove(pl.row, pl.col, this.heldDir)) pl.dir = this.heldDir;
+    if(!pl.dir) return;
+
+    pl.p += PLAYER_SPEED * dt;
+    let guard = 0; // never resolve more than a few tiles in one frame, however long the frame was
+    while(pl.p >= 1 && guard++ < 4){
+      pl.p -= 1;
+      pl.row += pl.dir.row; pl.col += pl.dir.col;
+      this.collect(pl.row, pl.col);
+      // Held-to-move: keep going only while the key is still down AND the way is open.
+      // Otherwise stop dead on the tile we just landed on — no coasting.
+      if(this.heldDir && this.canMove(pl.row, pl.col, this.heldDir)) pl.dir = this.heldDir;
+      else { pl.dir = null; pl.p = 0; break; }
+    }
   }
 
   moveEnemy(e, speed, dt){
@@ -337,14 +357,19 @@ class MazeScene extends Phaser.Scene {
       this.score += 10; this.left -= 1; this.tiles[row][col] = " ";
       if(entry){ this.popCollect(this.cx(col), this.cy(row), entry.tex, entry.w, entry.h, prof.dot); entry.sprite.destroy(); this.collectibles.delete(row+","+col); }
     } else if(tile === "o"){
-      // ===== GAP 2 (stretch) — power mode · write the spec from the two power tests =====
-      // TODO(attendee): POWER pellet ('o' = lemon-pepper-wet-wing / approved spec):
-      //   this.score += 50; this.tiles[row][col] = " ";   // do NOT touch this.left
-      //   big pop + destroy sprite AND halo (entry.halo && entry.halo.destroy());
-      //   START POWER MODE: this.powerUntil = this.time.now + POWER_MS; this.eatChain = 0;
-      //   this.floatText(this.cx(col), this.cy(row), "+50", "#df9718");
-      //   if(!reduced) this.cameras.main.flash(150, 223, 151, 24);
-      void entry; void prof; // stub: power pellet not wired yet (Gap 2)
+      // Power pellet. Deliberately does NOT touch this.left — power-ups are not part
+      // of the clear-the-board count, so eating one must never trip the win.
+      this.score += 50; this.tiles[row][col] = " ";
+      if(entry){
+        this.popCollect(this.cx(col), this.cy(row), entry.tex, entry.w, entry.h, prof.dot, true);
+        entry.sprite.destroy();
+        if(entry.halo) entry.halo.destroy();
+        this.collectibles.delete(row+","+col);
+      }
+      this.powerUntil = this.time.now + POWER_MS;
+      this.eatChain = 0;
+      this.floatText(this.cx(col), this.cy(row), "+50", "#df9718");
+      if(!reduced) this.cameras.main.flash(150, 223, 151, 24);
     }
   }
 
@@ -377,9 +402,18 @@ class MazeScene extends Phaser.Scene {
       const dx = this.ex(e)-px, dy = this.ey(e)-py;
       if(dx*dx+dy*dy > hit2) continue;
       if(powered){
-        // ===== GAP 2 (stretch) — power mode · write the spec from the two power tests =====
-        // TODO(attendee): EAT the blocker — combo 100→200→400→800, send it home to
-        // respawn, add the juice. See the two power tests for exact behavior. (px, py, e in scope.)
+        // Eat the blocker. The chain doubles per eat within one power window
+        // (100 → 200 → 400 → 800) and is reset by the next pellet, not by time.
+        this.eatChain = Math.min(this.eatChain + 1, 4);
+        const pts = 100 * Math.pow(2, this.eatChain - 1);
+        this.score += pts;
+        e.eatenUntil = time + ENEMY_RESPAWN_MS;
+        e.dir = null; e.p = 0;
+        this.floatText(this.ex(e), this.ey(e), "+" + pts, "#9fe3df");
+        if(!reduced){
+          this.popCollect(px, py, e.key, 24, 24, 0x015a55, true);
+          this.cameras.main.shake(140, 0.006);
+        }
       } else {
         this.lives -= 1;
         if(!reduced){ this.cameras.main.flash(220, 113, 27, 67); this.cameras.main.shake(260, 0.012); }

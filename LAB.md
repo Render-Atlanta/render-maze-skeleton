@@ -1,5 +1,10 @@
 # Lab — Spec-Driven Development
 
+> ⚠️ **Superseded on `workshop-starter`.** This is the **Part 1** lab, and the gap it
+> walks you through (player movement) is already implemented on this branch. The Part 3
+> exercise is to build the harness — start at [`README.md`](./README.md).
+> Kept for reference — Part B (write a spec for *your own* feature) still stands on its own.
+
 > RenderATL University · *From Vibe Coding to AI Engineering — Part 1.*
 > ~40 minutes, hands-on, two parts:
 >
